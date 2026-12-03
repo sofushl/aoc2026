@@ -20,9 +20,7 @@ struct output scanner(const char *filename) {
   rewind(file);
 
   char *buf = malloc(size);
-  size_t bytes = fread(buf, 1, size, file);
-
-  buf[bytes] = '\0';
+  fread(buf, 1, size, file);
   fclose(file);
 
   output.output = buf;
