@@ -11,7 +11,7 @@ My answer code for advent of code 2026.
 For debugging during c development:
 
 ```bash
-gcc -g -O0 -Wall -Wextra main.c -o main.out && ./main.out
+gcc -ggdb3 -O0 -Wall -Wextra -fsanitize=address,undefined main.c -o main.out && ./main.out
 ```
 
 ```bash

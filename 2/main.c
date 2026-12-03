@@ -45,4 +45,5 @@ int main() {
   }
 
   printf("Reordered: %i\n", total);
+  free(output.output);
 }
