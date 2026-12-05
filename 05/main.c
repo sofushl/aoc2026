@@ -74,6 +74,34 @@ void getReachable(int n, int opnum, int (*ops[opnum])(int), int **reachable,
     }
   }
 }
+
+void getReachableBottomless(int n, int opnum, int (*ops[opnum])(int),
+                            int **reachable, int *space, int *found) {
+  for (int i = 0; i < opnum; i++) {
+    if (*found >= *space) {
+      *space *= 2;
+      int *tmp = realloc(*reachable, *space * sizeof **reachable);
+      if (!tmp)
+        abort();
+      *reachable = tmp;
+    }
+    int m = ops[i](n);
+    if (m <= 9999) {
+      int skip = 1;
+      for (int j = 0; j < *found; j++) {
+        if ((*reachable)[j] == m) {
+          skip = 0;
+          break;
+        }
+      }
+      if (skip) {
+        (*reachable)[(*found)++] = m;
+        getReachableBottomless(m, opnum, ops, reachable, space, found);
+      }
+    }
+  }
+}
+
 int main(void) {
   int (*ops[])(int) = {div3, app7, mul9, exh0_1, app9, mul6, bksp, exh1_9, oct};
 
@@ -91,7 +119,22 @@ int main(void) {
     }
   }
 
-  printf("Sum: %i\n", sum);
+  printf("Sum 3 press: %i\n", sum);
+
+  reachable[0] = 0;
+  found = 1;
+
+  getReachableBottomless(0, 9, ops, &reachable, &space, &found);
+  radix_sort(found, reachable);
+
+  sum = 0;
+  for (int i = 0; i < found - 1; i++) {
+    if (reachable[i + 1] != reachable[i]) {
+      sum += reachable[i + 1];
+    }
+  }
+
+  printf("Sum bottomless: %i\n", sum);
 
   free(reachable);
   return 0;
