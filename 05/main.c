@@ -1,5 +1,3 @@
-//[/3] [7] [*9] [0->1] [9] [*6] [bksp] [1->9] [oct]
-
 #include <stdio.h>
 #include <stdlib.h>
 int div3(int n) { return n / 3; }
@@ -59,49 +57,31 @@ void radix_sort(int n, int a[n]) {
   }
 }
 
+void getReachable(int n, int opnum, int (*ops[opnum])(int), int **reachable,
+                  int *space, int *found, int depth) {
+  for (int i = 0; i < opnum; i++) {
+    if (*found >= *space) {
+      *space *= 2;
+      int *tmp = realloc(*reachable, *space * sizeof **reachable);
+      if (!tmp)
+        abort();
+      *reachable = tmp;
+    }
+    int m = ops[i](n);
+    (*reachable)[(*found)++] = m;
+    if (depth > 0) {
+      getReachable(m, opnum, ops, reachable, space, found, depth - 1);
+    }
+  }
+}
 int main(void) {
   int (*ops[])(int) = {div3, app7, mul9, exh0_1, app9, mul6, bksp, exh1_9, oct};
 
   int *reachable = malloc(4);
   reachable[0] = 0;
-  int found = 1;
-  int space = 1;
+  int found = 1, space = 1;
 
-  for (int i = 0; i < 9; i++) {
-    if (space <= found + 1) {
-      space *= 2;
-      reachable = realloc(reachable, space * 4);
-    }
-    reachable[found++] = ops[i](0);
-  }
-
-  for (int i = 0; i < 9; i++) {
-    int n = ops[i](0);
-    for (int i = 0; i < 9; i++) {
-      int m = ops[i](n);
-      if (space <= found + 1) {
-        space *= 2;
-        reachable = realloc(reachable, space * 4);
-      }
-      reachable[found++] = m;
-    }
-  }
-
-  for (int i = 0; i < 9; i++) {
-    int n = ops[i](0);
-    for (int i = 0; i < 9; i++) {
-      int k = ops[i](n);
-      for (int i = 0; i < 9; i++) {
-        int m = ops[i](k);
-        if (space <= found + 1) {
-          space *= 2;
-          reachable = realloc(reachable, space * 4);
-        }
-        reachable[found++] = m;
-      }
-    }
-  }
-
+  getReachable(0, 9, ops, &reachable, &space, &found, 2);
   radix_sort(found, reachable);
 
   int sum = 0;
