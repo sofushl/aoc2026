@@ -37,19 +37,6 @@ for await (const line of rl) {
     nodelist.get(from)!.add(to);
   }
 }
-function floyd_warshall(W: number[][], n: number) {
-  let D = W;
-
-  for (let k = 0; k < n; k++) {
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
-        D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]);
-      }
-    }
-  }
-
-  return D;
-}
 
 const matrix: number[][] = [];
 
@@ -68,6 +55,19 @@ for (const [from, values] of nodelist) {
     matrix[index[from]][index[to]] = 1;
     matrix[index[to]][index[from]] = 1;
   }
+}
+
+function floyd_warshall(W: number[][], n: number) {
+  let D = W;
+  for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]);
+      }
+    }
+  }
+
+  return D;
 }
 
 const distances = floyd_warshall(matrix, len);
