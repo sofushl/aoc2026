@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,10 +12,22 @@ int numeric(char c) {
   return 10;
 }
 
+int numerify(char *string) {
+  int num = 0;
+  int digit = 0;
+  for (int i = 0; digit < 10 && digit >= 0; i++) {
+    num = num * 10 + digit;
+    digit = numeric(string[i]);
+  }
+  if (digit <= 0) {
+    errno;
+  }
+  return num;
+}
+
 int *parse(const char *filename, size_t *length) {
   FILE *file = fopen(filename, "r");
 
-  int numerify;
   size_t index = 0;
   *length = 1;
   char line[256];
@@ -27,18 +40,11 @@ int *parse(const char *filename, size_t *length) {
   }
 
   while (fgets(line, sizeof line, file) != NULL) {
-    int num = 0;
-    for (int i = 0; line[i] != '\0'; i++) {
-      numerify = numeric(line[i]);
-      if (numerify < 10) {
-        num = num * 10 + numerify;
-      }
-    }
     if (*length <= index) {
       *length = *length * 2;
       numbers = realloc(numbers, *length * sizeof(int));
     }
-    numbers[index] = num;
+    numbers[index] = numerify(line);
     index++;
   }
   fclose(file);
