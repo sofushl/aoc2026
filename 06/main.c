@@ -1,114 +1,174 @@
+#include "../lib/linescanner.c"
 #include "../lib/parser.c"
-#include "../lib/scanner.c"
+#include <limits.h>
 #include <stdalign.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-int isBreak(char c) { return c == '\n' || c == '\0'; }
+#define SIZE 2027
 
-struct node {
+#define INF (INT_MAX / 2)
+
+typedef struct {
   int value;
   int len;
   int nodes[4];
-};
+} Node;
 
-int regist(int id, int ind, int len, int idlist[len], int *index) {
-  for (int i = 0; i < ind; i++) {
-    if (idlist[i] == id)
+int regist(int idin, int count, int id[SIZE], int index[SIZE]) {
+  for (int i = 0; i < count; i++) {
+    if (id[i] == idin)
       return 0;
   }
-  idlist[ind] = id;
-  index[id] = ind;
+  id[count] = idin;
+  index[idin] = count;
   return 1;
 }
 
+int **floyd_warshall(int **W, int n) {
+
+  int **D = malloc(n * sizeof *D);
+  for (int i = 0; i < n; i++) {
+    D[i] = malloc(n * sizeof *D[i]);
+    memcpy(D[i], W[i], n * sizeof *D[i]);
+  }
+  for (int k = 0; k < n; k++) {
+    for (int i = 0; i < n; i++) {
+      for (int j = 0; j < n; j++) {
+        int alt = D[i][k] + D[k][j];
+        if (alt < D[i][j])
+          D[i][j] = alt;
+      }
+    }
+  }
+
+  return D;
+}
+
 int main() {
-  struct output data = scanner("input");
+  Lines out = linescanner("input");
 
-  int count = 1;
+  int *id = malloc(sizeof(*id) * SIZE);
+  Node *nodelist = calloc(SIZE, sizeof(Node));
+  int *index = malloc(sizeof(*index) * SIZE);
+  int count = 0;
+  int last, this;
 
-  for (size_t i = 0; i < data.size; i++) {
-    if (isBreak(data.output[i])) {
-      count++;
-    }
-  }
-
-  int linelens[count] = {};
-
-  for (size_t i = 0, j = 1, c = 0; i < data.size; i++, j++) {
-    if (isBreak(data.output[i])) {
-      linelens[c] = j;
-      j = 0;
-      c++;
-    }
-  }
-
-  int id[count] = {};
-  struct node nodelist[count] = {};
-  int index[] = {};
-
-  for (int i = 0, tot = 0, ind; i < count; i++) {
-    char line[linelens[i]] = {};
-    for (int j = 0; j < linelens[i]; j++, tot++) {
-      line[j] = data.output[tot];
-    }
+  for (size_t i = 0; i < out.count; i++) {
+    char *line = out.line[i];
     int j = 0;
 
     while (line[j] != '-') {
       j++;
     }
 
-    int last = j;
+    last = j++ + 1;
 
-    char numc[j];
+    char numc[last + 1];
 
-    for (int k = 0; k < j; k++) {
-      numc[k] = line[k];
-    };
+    memcpy(numc, line, last);
+    numc[j] = '\0';
 
     int num = numerify(numc);
 
-    regist(num, ind, count, id, index);
+    int check = regist(num, count, id, index);
 
-    for (int n = 0; n < 4; n++) {
+    if (check) {
+      this = count++;
+    } else
+      this = index[num];
+
+    nodelist[this].value = num;
+
+    int n, breaking = 0;
+    for (n = 0; n < 4; n++) {
       while (line[j] != ',') {
+        if (isBreak(line[j])) {
+          breaking = 1;
+          break;
+        }
+
         j++;
       }
 
-      char numc[j - last];
-
-      for (int k = 0; k < j - last; k++) {
-        numc[k] = line[k];
-      };
+      int len = j - last;
+      char numc[len + 1];
+      memcpy(numc, line + last, len);
+      last = j++ + 1;
+      numc[len] = '\0';
 
       int num = numerify(numc);
+      if (num == 0)
+        break;
 
-      regist(num, j, count, id, index);
+      int check = regist(num, count, id, index);
+      if (check) {
+        nodelist[count++].value = num;
+      }
 
-      nodelist[i].nodes[n] = num;
+      nodelist[this].nodes[n] = num;
+      if (breaking)
+        break;
+    }
+    nodelist[this].len = n + 1;
+  }
+
+  int **matrix = malloc(count * sizeof *matrix);
+  for (int i = 0; i < count; i++) {
+    matrix[i] = calloc(count, sizeof *matrix[i]);
+
+    for (int j = 0; j < count; j++) {
+      matrix[i][j] = i == j ? 0 : INF;
     }
   }
 
-  const matrix : number[][] = [];
-
-  for (let i = 0; i < len; i++) {
-    matrix[i] = [];
-
-    for (let j = 0; j < len; j++) {
-      matrix[i][j] = i == = j ? 0 : Infinity;
-    }
-  }
-
-  for (const[from, values] of nodelist) {
-    for (const to of values) {
-      if (from == = to)
+  for (int i = 0; i < count; i++) {
+    Node node = nodelist[i];
+    for (int j = 0; j < node.len; j++) {
+      if (node.nodes[j] == node.value)
         continue;
 
-      matrix[index[from]][index[to]] = 1;
-      matrix[index[to]][index[from]] = 1;
+      matrix[index[node.value]][index[node.nodes[j]]] = 1;
+      matrix[index[node.nodes[j]]][index[node.value]] = 1;
     }
   }
 
-  free(data.output);
+  int **dist = floyd_warshall(matrix, count);
+
+  long *sums = malloc(count * sizeof *sums);
+
+  for (int i = 0; i < count; i++) {
+    long sum = 0;
+    for (int j = 0; j < count; j++) {
+      sum += dist[i][j];
+    }
+    sums[i] = sum;
+  }
+
+  int minval = INF;
+  int minind;
+  for (int i = 0; i < count; i++) {
+    if (sums[i] < minval) {
+      minval = sums[i];
+      minind = i;
+    }
+  }
+
+  int answer = id[minind];
+
+  printf("Center: %i\n", answer);
+
+  free(nodelist);
+  free(index);
+  free(id);
+  free(sums);
+  for (int i = 0; i < count; i++) {
+    free(matrix[i]);
+    free(dist[i]);
+  }
+  free(dist);
+  free(matrix);
+  freelines(out);
 }
