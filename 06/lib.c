@@ -123,11 +123,19 @@ int gen(int *id, Node *nodelist, int *index, int *count, int ***matrix) {
   for (int i = 0; i < *count; i++) {
     Node node = nodelist[i];
     for (int j = 0; j < node.len; j++) {
-      if (node.nodes[j] == node.value)
-        continue;
+      Node *con = &nodelist[index[node.nodes[j]]];
+      int added = 0;
+      for (int k = 0; k < (*con).len; k++) {
+        if ((*con).nodes[k] == node.value) {
+          added = 1;
+        }
+      }
+      if (!added) {
+        (*con).nodes[(*con).len++] = node.value;
+      }
 
-      (*matrix)[index[node.value]][index[node.nodes[j]]] = 1;
-      (*matrix)[index[node.nodes[j]]][index[node.value]] = 1;
+      (*matrix)[index[node.value]][index[(*con).value]] = 1;
+      (*matrix)[index[(*con).value]][index[node.value]] = 1;
     }
   }
 
