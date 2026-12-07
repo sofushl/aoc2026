@@ -12,9 +12,7 @@
 #define INF (INT_MAX / 2)
 
 typedef struct {
-  int value;
-  int len;
-  int nodes[4];
+  int value, len, x, y, nodes[4];
 } Node;
 
 int regist(int idin, int count, int id[SIZE], int index[SIZE]) {
@@ -47,15 +45,12 @@ int **floyd_warshall(int **W, int n) {
   return D;
 }
 
-int main() {
+int gen(int *id, Node *nodelist, int *index, int *count, int ***matrix) {
   Lines out = linescanner("input");
 
-  int *id = malloc(sizeof(*id) * SIZE);
-  Node *nodelist = calloc(SIZE, sizeof(Node));
-  int *index = malloc(sizeof(*index) * SIZE);
-  int count = 0;
-  int last, this;
+  *count = 0;
 
+  int last, this;
   for (size_t i = 0; i < out.count; i++) {
     char *line = out.line[i];
     int j = 0;
@@ -73,10 +68,10 @@ int main() {
 
     int num = numerify(numc);
 
-    int check = regist(num, count, id, index);
+    int check = regist(num, *count, id, index);
 
     if (check) {
-      this = count++;
+      this = (*count)++;
     } else
       this = index[num];
 
@@ -103,9 +98,9 @@ int main() {
       if (num == 0)
         break;
 
-      int check = regist(num, count, id, index);
+      int check = regist(num, *count, id, index);
       if (check) {
-        nodelist[count++].value = num;
+        nodelist[(*count)++].value = num;
       }
 
       nodelist[this].nodes[n] = num;
@@ -115,60 +110,27 @@ int main() {
     nodelist[this].len = n + 1;
   }
 
-  int **matrix = malloc(count * sizeof *matrix);
-  for (int i = 0; i < count; i++) {
-    matrix[i] = calloc(count, sizeof *matrix[i]);
+  *matrix = malloc(*count * sizeof *matrix);
 
-    for (int j = 0; j < count; j++) {
-      matrix[i][j] = i == j ? 0 : INF;
+  for (int i = 0; i < *count; i++) {
+    (*matrix)[i] = calloc(*count, sizeof *(*matrix)[i]);
+
+    for (int j = 0; j < *count; j++) {
+      (*matrix)[i][j] = i == j ? 0 : INF;
     }
   }
 
-  for (int i = 0; i < count; i++) {
+  for (int i = 0; i < *count; i++) {
     Node node = nodelist[i];
     for (int j = 0; j < node.len; j++) {
       if (node.nodes[j] == node.value)
         continue;
 
-      matrix[index[node.value]][index[node.nodes[j]]] = 1;
-      matrix[index[node.nodes[j]]][index[node.value]] = 1;
+      (*matrix)[index[node.value]][index[node.nodes[j]]] = 1;
+      (*matrix)[index[node.nodes[j]]][index[node.value]] = 1;
     }
   }
 
-  int **dist = floyd_warshall(matrix, count);
-
-  long *sums = malloc(count * sizeof *sums);
-
-  for (int i = 0; i < count; i++) {
-    long sum = 0;
-    for (int j = 0; j < count; j++) {
-      sum += dist[i][j];
-    }
-    sums[i] = sum;
-  }
-
-  int minval = INF;
-  int minind;
-  for (int i = 0; i < count; i++) {
-    if (sums[i] < minval) {
-      minval = sums[i];
-      minind = i;
-    }
-  }
-
-  int answer = id[minind];
-
-  printf("Center: %i\n", answer);
-
-  free(nodelist);
-  free(index);
-  free(id);
-  free(sums);
-  for (int i = 0; i < count; i++) {
-    free(matrix[i]);
-    free(dist[i]);
-  }
-  free(dist);
-  free(matrix);
   freelines(out);
+  return 0;
 }
