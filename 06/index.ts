@@ -38,43 +38,48 @@ for await (const line of rl) {
   }
 }
 
-const matrix: number[][] = [];
+const INF = 1 << 29;
+const D = new Int32Array(len * len).fill(INF);
 
 for (let i = 0; i < len; i++) {
-  matrix[i] = [];
-
-  for (let j = 0; j < len; j++) {
-    matrix[i][j] = i === j ? 0 : Infinity;
-  }
+  D[i * len + i] = 0;
 }
 
 for (const [from, values] of nodelist) {
   for (const to of values) {
     if (from === to) continue;
 
-    matrix[index[from]][index[to]] = 1;
-    matrix[index[to]][index[from]] = 1;
+    D[index[from] * len + index[to]] = 1;
+    D[index[to] * len + index[from]] = 1;
   }
 }
 
-function floyd_warshall(W: number[][], n: number) {
-  let D = W;
+function floydWarshall(D: Int32Array, n: number) {
   for (let k = 0; k < n; k++) {
+    const kRow = k * n;
     for (let i = 0; i < n; i++) {
+      const iRow = i * n;
+      const dik = D[iRow + k];
+      if (dik === INF) continue;
       for (let j = 0; j < n; j++) {
-        D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]);
+        const alt = dik + D[kRow + j];
+        if (alt < D[iRow + j]) D[iRow + j] = alt;
       }
     }
   }
-
-  return D;
 }
 
-const distances = floyd_warshall(matrix, len);
+floydWarshall(D, len);
 
-const sums = distances.map((row) => row.reduce((sum, distance) => sum + distance, 0));
+let best = 0;
+let bestSum = Infinity;
+for (let i = 0; i < len; i++) {
+  let sum = 0;
+  for (let j = 0; j < len; j++) sum += D[i * len + j];
+  if (sum < bestSum) {
+    bestSum = sum;
+    best = i;
+  }
+}
 
-const central = sums.indexOf(Math.min(...sums));
-const answer = id[central];
-
-console.log(answer);
+console.log(id[best]);
