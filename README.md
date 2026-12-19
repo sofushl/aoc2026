@@ -2,9 +2,10 @@
 
 My answer code for advent of code 2026.
 
-> [!NOTE] 
-> | [![AI:R](https://raw.githubusercontent.com/NamtaoProductions/0rwx.com/refs/heads/main/static/50x50/AI-R-50x50.png)](http://0rwx.com) | AI:R This is mainly a practise repository, I am using aoc to learn memory management in c, and thus AI might help with certain aspects of the programming. Though, excessive AI use ruins the fun, and will be avoided. |
-> |-|-|
+> [!NOTE]
+>
+> **[AI:R](https://0rwx.com)** This is mainly a practise repository, I am using aoc to learn memory management in c, and thus AI might help with certain aspects of the programming. Though, excessive AI use ruins the fun, and will be avoided.
+> **[AI:W](https://0rwx.com)** Sometimes AI is used to work on implementations after completion, this will be mentioned in commit body.
 
 ### Puzzle input
 
@@ -21,6 +22,3 @@ gcc -ggdb3 -O0 -Wall -Wextra -fsanitize=address,undefined main.c -o main.out && 
 ```bash
 gdb -tui ./main.out
 ```
-
-
-
