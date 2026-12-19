@@ -39,7 +39,4 @@ void passcode(long start) {
 int main() {
   printf("Part 1:\n");
   passcode(START);
-  printf("Part 2:\n");
-  // This clearly did not work, try allocationg 100TB
-  passcode(START + 100000000000000);
 }
